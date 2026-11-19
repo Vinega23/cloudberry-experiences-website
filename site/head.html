@@ -1,0 +1,88 @@
+<style>
+  .swiper {
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    overflow: hidden !important;
+    padding-top: 40px;
+    padding-bottom: 40px;
+    z-index: 3;
+    display: block !important;
+  }
+
+  .swiper-wrapper {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
+    /* CRUCIAL FIXES BELOW */
+    justify-content: flex-start !important; /* Stops Webflow from pushing slides to the edges */
+    gap: 0px !important; /* Kills any Webflow Flex Gaps */
+    margin: 0px !important;
+    padding: 0px !important;
+    width: 100% !important;
+  }
+
+  .swiper-slide {
+    flex-shrink: 0 !important;
+    transition:
+      transform 0.5s ease,
+      filter 0.5s ease !important;
+    transform: scale(0.85) !important;
+    filter: brightness(0.6) !important;
+    box-sizing: border-box !important;
+    z-index: 1 !important;
+    opacity: 1 !important; /* Forces the slide to be visible */
+    display: block !important;
+    /*margin: 0px auto 0px auto ; !important; /* Kills any Webflow Margins */
+  }
+
+  .swiper-slide-active {
+    transform: scale(1) !important;
+    filter: brightness(1) !important;
+    z-index: 5 !important;
+    opacity: 1 !important;
+  }
+
+  .swiper-slide .carousel-btn {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.3s ease,
+      visibility 0.3s ease !important;
+  }
+
+  .swiper-slide-active .carousel-btn {
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+
+  /* 1. Set the width of the scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px; /* Adjust for vertical scrollbar thickness */
+    height: 8px; /* Adjust for horizontal scrollbar thickness */
+  }
+
+  /* 2. Style the track (the background the thumb slides on) */
+  ::-webkit-scrollbar-track {
+    background: transparent; /* Keeps it clean and borderless */
+    border-radius: 8px;
+  }
+
+  /* 3. Style the thumb (the draggable handle) */
+  ::-webkit-scrollbar-thumb {
+    background: #cbd5e1; /* Light gray - change hex to match your brand */
+    border-radius: 8px;
+  }
+
+  /* 4. Style the thumb on hover */
+  ::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8; /* Slightly darker gray for interaction feedback */
+  }
+
+  /* 5. Standard syntax fallback for Firefox */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+  }
+</style>

@@ -1,0 +1,144 @@
+<script>
+/* ------------------------------------------------------------------
+   BOOKING ENGINE LINKS
+   Paste each experience's booking link between the quotes.
+   While a link is empty, "Book now" shows a short preview message.
+------------------------------------------------------------------- */
+var CB_BOOKING = {
+  "northern-lights": "",
+  "whales":          "",
+  "king-crab":       "",
+  "sami":            "",
+  "alta-history":    "",
+  "north-cape":    "",
+  "helicopter":      ""
+};
+var CB_UTM = "utm_source=website&utm_medium=experiences_page&utm_campaign=book_now";
+
+(function(){
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
+var pad=function(n){return (n<10?'0':'')+n};
+
+/* Menu (same as Home): the button toggles via a Webflow Interaction; this closes it on link tap, outside tap or Escape */
+var mb=$('#cb-menu-btn'), menu=$('#cb-menu');
+if(mb&&menu){
+  var isOpen=function(){return menu.classList.contains('cb-menu-open')};
+  var sync=function(){var o=isOpen();mb.setAttribute('aria-expanded',o?'true':'false');mb.setAttribute('aria-label',o?'Close menu':'Open menu')};
+  var closeMenu=function(){menu.classList.remove('cb-menu-open');mb.classList.remove('cb-menu-btn-open');
+    $$('.cb-icon-open',mb).forEach(function(i){i.classList.remove('cb-icon-hidden')});
+    $$('.cb-icon-close',mb).forEach(function(i){i.classList.remove('cb-icon-shown')});sync()};
+  mb.addEventListener('click',function(e){e.preventDefault();setTimeout(sync,200)});
+  $$('a',menu).forEach(function(a){a.addEventListener('click',function(){if(isOpen())closeMenu()})});
+  document.addEventListener('click',function(e){if(isOpen()&&!menu.contains(e.target)&&!mb.contains(e.target))closeMenu()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&isOpen()){closeMenu();mb.focus()}});
+}
+
+/* Booking links */
+var arts=$$('.xp-xp');
+var bookUrl=function(id){var u=CB_BOOKING[id];return u?u+(u.indexOf('?')>-1?'&':'?')+CB_UTM:'#book-'+id};
+$$('[data-book]').forEach(function(a){var id=a.getAttribute('data-book');a.setAttribute('href',bookUrl(id));if(CB_BOOKING[id]){a.setAttribute('target','_blank');a.setAttribute('rel','noopener')}});
+var toast=document.createElement('div');toast.className='xp-toast';toast.setAttribute('role','status');document.body.appendChild(toast);var tt;
+document.addEventListener('click',function(e){var b=e.target.closest('[data-book]');if(!b)return;var id=b.getAttribute('data-book');if(CB_BOOKING[id])return;
+  e.preventDefault();var art=document.getElementById(id);
+  toast.textContent='Booking for "'+(art?art.getAttribute('data-title'):id)+'" opens here once the booking link is added.';
+  toast.classList.add('is-on');clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove('is-on')},3200)});
+
+/* Season filter + carousel */
+var car=$('#xp-car'), prev=$('#xp-prev'), next=$('#xp-next'), bar=$('#xp-prog'), cnt=$('#xp-count');
+var cards=$$('.cb-card',car||document), chips=$$('.cb-chip');
+/* Counter counts only the cards that are showing: hide a card in Webflow (Display: none) or with the season filter and the counter, arrows and progress line adjust automatically */
+var vis=function(){return cards.filter(function(k){return getComputedStyle(k).display!=='none'})};
+function upd(){if(!car)return;var max=car.scrollWidth-car.clientWidth,f=Math.min(1,car.clientWidth/car.scrollWidth),r=max>0?car.scrollLeft/max:0;
+  bar.style.width=(f*100)+'%';bar.style.left=(r*(1-f)*100)+'%';
+  prev.classList.toggle('is-off',car.scrollLeft<4);next.classList.toggle('is-off',car.scrollLeft>max-4);
+  var v=vis(),gl=car.getBoundingClientRect().left,i=0;for(var k=0;k<v.length;k++){if(v[k].getBoundingClientRect().right>gl+40){i=k;break}}
+  if(car.scrollLeft>max-4)i=v.length-1;cnt.textContent=v.length?pad(i+1)+' / '+pad(v.length):''}
+function step(){var c=vis()[0];if(!c)return car.clientWidth;var w=c.getBoundingClientRect().width+parseFloat(getComputedStyle(car).columnGap||0);return w*Math.max(1,Math.floor((car.clientWidth-40)/w))}
+chips.forEach(function(c){c.addEventListener('click',function(e){e.preventDefault();var f=c.getAttribute('data-f');
+  chips.forEach(function(o){o.setAttribute('aria-pressed',o===c?'true':'false')});
+  cards.forEach(function(k){k.classList.toggle('is-hidden',f!=='all'&&k.getAttribute('data-f')!==f)});
+  if(car){car.scrollLeft=0;requestAnimationFrame(upd)}})});
+if(car){
+  prev.addEventListener('click',function(e){e.preventDefault();car.scrollBy({left:-step(),behavior:'smooth'})});
+  next.addEventListener('click',function(e){e.preventDefault();car.scrollBy({left:step(),behavior:'smooth'})});
+  car.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){e.preventDefault();next.click()}if(e.key==='ArrowLeft'){e.preventDefault();prev.click()}});
+  car.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);
+  var down=false,sx=0,sl=0,moved=false;
+  car.addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse'||e.button)return;down=true;moved=false;sx=e.clientX;sl=car.scrollLeft});
+  addEventListener('pointermove',function(e){if(!down)return;var d=e.clientX-sx;if(!moved&&Math.abs(d)>6){moved=true;car.classList.add('is-drag')}if(moved)car.scrollLeft=sl-d});
+  addEventListener('pointerup',function(){if(!down)return;down=false;if(!moved)return;var x=car.scrollLeft;car.classList.remove('is-drag');car.scrollLeft=x;
+    var gl=car.getBoundingClientRect().left,best=null,bd=1e9;vis().forEach(function(k){var d=Math.abs(k.getBoundingClientRect().left-gl);if(d<bd){bd=d;best=k}});
+    if(best)car.scrollBy({left:best.getBoundingClientRect().left-gl,behavior:'smooth'})});
+  car.addEventListener('click',function(e){if(moved){e.preventDefault();e.stopPropagation();moved=false}},true);
+  car.addEventListener('dragstart',function(e){e.preventDefault()});
+  upd();setTimeout(upd,600);
+}
+
+/* Experience strip + mobile booking bar */
+var hdr=$('#cb-header');
+var strip=document.createElement('nav');strip.className='xp-strip';strip.setAttribute('aria-label','Jump to an experience');
+strip.innerHTML=arts.map(function(a){return '<a href="#'+a.id+'" data-id="'+a.id+'">'+a.getAttribute('data-title')+'</a>'}).join('')+'<a href="#on-request" data-id="on-request">On request</a>';
+document.body.appendChild(strip);
+var mbar=document.createElement('div');mbar.className='xp-mbar';mbar.setAttribute('aria-hidden','true');
+mbar.innerHTML='<div><span class="t"></span><small>from <span class="pr"></span></small></div><a class="cb-btn" href="#">Book now</a>';
+document.body.appendChild(mbar);var mbB=$('.cb-btn',mbar);
+var links=$$('a',strip);
+function setActive(id){
+  links.forEach(function(a){var on=a.getAttribute('data-id')===id;a.classList.toggle('is-active',on);if(on)strip.scrollTo({left:a.offsetLeft-strip.clientWidth/2+a.offsetWidth/2,behavior:'smooth'})});
+  var art=document.getElementById(id);
+  if(art&&art.classList.contains('xp-xp')){$('.t',mbar).textContent=art.getAttribute('data-title');$('.pr',mbar).textContent=art.getAttribute('data-price');
+    mbB.setAttribute('data-book',id);mbB.setAttribute('href',bookUrl(id));if(CB_BOOKING[id]){mbB.setAttribute('target','_blank');mbB.setAttribute('rel','noopener')}else{mbB.removeAttribute('target')}
+    mbar.classList.add('is-on');mbar.removeAttribute('aria-hidden')}
+  else{mbar.classList.remove('is-on');mbar.setAttribute('aria-hidden','true')}}
+if('IntersectionObserver' in window){
+  var so=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting)setActive(en.target.id)})},{rootMargin:'-45% 0px -50% 0px'});
+  arts.concat($$('#cb-top,#cb-experiences,#on-request,#help')).forEach(function(s){so.observe(s)});
+}
+
+/* Gallery */
+var lb=document.createElement('dialog');lb.className='xp-lb';lb.setAttribute('aria-label','Photo gallery');
+lb.innerHTML='<div class="st"><img alt=""></div><p class="cap"></p>'+
+ '<button class="x" aria-label="Close gallery"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'+
+ '<button class="p" aria-label="Previous photo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 6l-6 6 6 6"/></svg></button>'+
+ '<button class="n" aria-label="Next photo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 6l6 6-6 6"/></svg></button>';
+document.body.appendChild(lb);
+var G=[],gi=0,gt='',lbImg=$('img',lb),cap=$('.cap',lb);
+function show(){lbImg.src=G[gi];lbImg.alt=gt+', photo '+(gi+1);cap.textContent=gt+' · '+(gi+1)+' / '+G.length}
+document.addEventListener('click',function(e){var t=e.target.closest('[data-g]');if(!t)return;var art=t.closest('.xp-xp');if(!art)return;e.preventDefault();
+  G=(art.getAttribute('data-gallery')||'').split('|').filter(Boolean);if(!G.length)return;gi=+t.getAttribute('data-g')||0;gt=art.getAttribute('data-title');show();
+  if(lb.showModal)lb.showModal();else lb.setAttribute('open','')});
+$('.x',lb).addEventListener('click',function(){lb.close()});
+$('.p',lb).addEventListener('click',function(){gi=(gi-1+G.length)%G.length;show()});
+$('.n',lb).addEventListener('click',function(){gi=(gi+1)%G.length;show()});
+lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')$('.p',lb).click();if(e.key==='ArrowRight')$('.n',lb).click()});
+lb.addEventListener('click',function(e){if(e.target===lb)lb.close()});
+
+/* Reveal on scroll */
+var rv=$$('.cb-exp-head,.cb-filters,.cb-card,.xp-facts4,.xp-lede,.xp-blk,.xp-req-title,.xp-pic,.xp-duo-text,.xp-help-in');
+if(reduce||!('IntersectionObserver' in window)){rv.forEach(function(e){e.classList.add('cb-rv','is-in')})}
+else{var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('is-in');io.unobserve(e.target)}})},{threshold:.12});
+  rv.forEach(function(e){if(e.getBoundingClientRect().top<innerHeight){e.classList.add('cb-rv','is-in')}else{e.classList.add('cb-rv');io.observe(e)}})}
+
+/* Header, strip and parallax: one rAF loop (as Home) */
+var first=arts[0], help=$('#help');
+var layers=[].concat($$('.cb-hero-img').map(function(e){return[e,0.3,'fixed']}),$$('.xp-scene-img').map(function(e){return[e,0.18,'fixed']}),$$('.xp-pic-img').map(function(e){return[e,12,'pct']}));
+var ticking=false;
+function frame(){
+  var vh=innerHeight;
+  if(hdr){hdr.classList.toggle('is-solid',scrollY>40);strip.style.top=hdr.offsetHeight+'px'}
+  if(first&&help)strip.classList.toggle('is-on',first.getBoundingClientRect().top<vh*.5&&help.getBoundingClientRect().top>vh*.5);
+  if(!reduce){layers.forEach(function(l){var el=l[0],r=el.parentElement.getBoundingClientRect();if(r.bottom<0||r.top>vh)return;
+    if(l[2]==='fixed'){el.style.transform='translate3d(0,'+(-r.top*l[1]).toFixed(1)+'px,0)'}
+    else{var p=(r.top+r.height/2-vh/2)/vh;el.style.transform='translate3d(0,'+(p*-l[1]).toFixed(2)+'%,0)'}})}
+  ticking=false;
+}
+addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(frame)}},{passive:true});
+addEventListener('resize',frame);frame();
+
+/* Home page cards link to #slide-1 ... #slide-8 */
+var m=location.hash.match(/^#slide-(\d)/);
+if(m){var t=['northern-lights','whales','king-crab','sami','alta-history','on-request','on-request','helicopter'][m[1]-1];
+  if(t){var el=document.getElementById(t);if(el){history.replaceState(null,'','#'+t);setTimeout(function(){el.scrollIntoView()},50)}}}
+})();
+</script>

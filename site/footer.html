@@ -1,0 +1,83 @@
+<!-- Swiper JS -->
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    // Slight delay ensures Webflow interactions and layout are fully painted
+    setTimeout(function () {
+      const swiper = new Swiper('.swiper', {
+        loop: true,
+        centeredSlides: true,
+        speed: 600,
+        allowTouchMove: true,
+        initialSlide: 4,
+
+        navigation: {
+          nextEl: '.custom-arrow.next',
+          prevEl: '.custom-arrow.prev',
+        },
+
+        /* Swiper breakpoints are "mobile-first" (min-width) */
+        breakpoints: {
+          // Mobile Portrait (320px and up)
+          320: {
+            slidesPerView: 1.4, // Shows 1 centered, peeks at left/right
+            spaceBetween: -1, // Negative space compensates for scale(0.85) gaps
+          },
+          // Mobile Landscape (480px and up)
+          480: {
+            slidesPerView: 1.7,
+            spaceBetween: 0,
+          },
+          // Tablet (768px and up)
+          768: {
+            slidesPerView: 1.9,
+            spaceBetween: 10,
+          },
+          // Desktop (992px and up)
+          992: {
+            slidesPerView: 3,
+            spaceBetween: 10,
+          },
+        },
+      });
+
+      swiper.update();
+    }, 300);
+  });
+
+  $('.slider-carousel-images').on('click touchstart touchmove', function (e) {
+    e.stopPropagation();
+  });
+  document.addEventListener('DOMContentLoaded', function () {
+    var mask = document.querySelector('.mask'); // Ujisti se, že třída sedí s tvou maskou
+    if (!mask) return;
+
+    var startX = 0;
+    var startY = 0;
+
+    mask.addEventListener(
+      'touchstart',
+      function (e) {
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+      },
+      { passive: true },
+    );       
+    mask.addEventListener(
+      'touchmove',
+      function (e) {
+        var currentX = e.touches[0].clientX;
+        var currentY = e.touches[0].clientY;
+
+        var diffX = Math.abs(currentX - startX);
+        var diffY = Math.abs(currentY - startY);
+        
+        if (diffY > diffX) {
+          e.stopPropagation();
+        }
+      },
+      { capture: true, passive: true },
+    );
+  });
+</script>
