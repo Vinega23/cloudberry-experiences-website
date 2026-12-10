@@ -1,15 +1,26 @@
 <script>
 /* ------------------------------------------------------------------
+   DIRECT BOOKING OR REQUEST
+   Only the experiences listed in CB_DIRECT are bookable online (Moder):
+   their buttons say "Book now". Every other experience says
+   "Request here" and opens the request form with that experience
+   already selected. To make another experience bookable, add its id
+   (e.g. "whales") to CB_DIRECT and paste its link in CB_BOOKING.
+------------------------------------------------------------------- */
+var CB_DIRECT = ["northern-lights", "sami", "alta-history"];
+var CB_REQUEST_FORM = "/#cb-contact";
+
+/* ------------------------------------------------------------------
    BOOKING ENGINE LINKS
    Paste each experience's booking link between the quotes.
    While a link is empty, "Book now" shows a short preview message.
 ------------------------------------------------------------------- */
 var CB_BOOKING = {
-  "northern-lights": "",
+  "northern-lights": "https://app.moder.fi/cloudberry-experiences/12846?step=1",
   "whales":          "",
   "king-crab":       "",
-  "sami":            "",
-  "alta-history":    "",
+  "sami":            "https://app.moder.fi/cloudberry-experiences/12845?step=1",
+  "alta-history":    "https://app.moder.fi/cloudberry-experiences/12720?step=1",
   "north-cape":    "",
   "helicopter":      ""
 };
@@ -36,10 +47,20 @@ if(mb&&menu){
 
 /* Booking links */
 var arts=$$('.xp-xp');
-var bookUrl=function(id){var u=CB_BOOKING[id];return u?u+(u.indexOf('?')>-1?'&':'?')+CB_UTM:'#book-'+id};
-$$('[data-book]').forEach(function(a){var id=a.getAttribute('data-book');a.setAttribute('href',bookUrl(id));if(CB_BOOKING[id]){a.setAttribute('target','_blank');a.setAttribute('rel','noopener')}});
+var direct=function(id){return CB_DIRECT.indexOf(id)>-1};
+var reqUrl=function(id){var p=CB_REQUEST_FORM.split('#');return p[0]+(p[0].indexOf('?')>-1?'&':'?')+'interest='+encodeURIComponent(id)+(p[1]?'#'+p[1]:'')};
+var bookUrl=function(id){if(!direct(id))return reqUrl(id);var u=CB_BOOKING[id];return u?u+(u.indexOf('?')>-1?'&':'?')+CB_UTM:'#book-'+id};
+var ICON_EXT='M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5', ICON_ARROW='M5 12h14M13 6l6 6-6 6';
+/* sets a button to "Book now" (booking engine, new tab) or "Request here" (request form) */
+function setBtn(a,id){var req=!direct(id);a.setAttribute('href',bookUrl(id));
+  if(!req&&CB_BOOKING[id]){a.setAttribute('target','_blank');a.setAttribute('rel','noopener')}else{a.removeAttribute('target');a.removeAttribute('rel')}
+  var label=req?'Request here':'Book now',t=[].filter.call(a.childNodes,function(n){return n.nodeType===3&&n.textContent.trim()})[0];
+  if(t)t.textContent=label;else if(!a.children.length)a.textContent=label;
+  var p=a.querySelector('svg path');if(p)p.setAttribute('d',req?ICON_ARROW:ICON_EXT);
+  a.classList.toggle('is-request',req)}
+$$('[data-book]').forEach(function(a){setBtn(a,a.getAttribute('data-book'))});
 var toast=document.createElement('div');toast.className='xp-toast';toast.setAttribute('role','status');document.body.appendChild(toast);var tt;
-document.addEventListener('click',function(e){var b=e.target.closest('[data-book]');if(!b)return;var id=b.getAttribute('data-book');if(CB_BOOKING[id])return;
+document.addEventListener('click',function(e){var b=e.target.closest('[data-book]');if(!b)return;var id=b.getAttribute('data-book');if(CB_BOOKING[id]||!direct(id))return;
   e.preventDefault();var art=document.getElementById(id);
   toast.textContent='Booking for "'+(art?art.getAttribute('data-title'):id)+'" opens here once the booking link is added.';
   toast.classList.add('is-on');clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove('is-on')},3200)});
@@ -88,7 +109,7 @@ function setActive(id){
   links.forEach(function(a){var on=a.getAttribute('data-id')===id;a.classList.toggle('is-active',on);if(on)strip.scrollTo({left:a.offsetLeft-strip.clientWidth/2+a.offsetWidth/2,behavior:'smooth'})});
   var art=document.getElementById(id);
   if(art&&art.classList.contains('xp-xp')){$('.t',mbar).textContent=art.getAttribute('data-title');$('.pr',mbar).textContent=art.getAttribute('data-price');
-    mbB.setAttribute('data-book',id);mbB.setAttribute('href',bookUrl(id));if(CB_BOOKING[id]){mbB.setAttribute('target','_blank');mbB.setAttribute('rel','noopener')}else{mbB.removeAttribute('target')}
+    mbB.setAttribute('data-book',id);setBtn(mbB,id);
     mbar.classList.add('is-on');mbar.removeAttribute('aria-hidden')}
   else{mbar.classList.remove('is-on');mbar.setAttribute('aria-hidden','true')}}
 if('IntersectionObserver' in window){
@@ -142,3 +163,4 @@ if(m){var t=['northern-lights','whales','king-crab','sami','alta-history','on-re
   if(t){var el=document.getElementById(t);if(el){history.replaceState(null,'','#'+t);setTimeout(function(){el.scrollIntoView()},50)}}}
 })();
 </script>
+<script src="https://cdn.prod.website-files.com/6a8f173f6d780c5aeca2f0ea%2F689e5ba67671442434f3ca35%2F6b13db0a099da8382c51b6e8%2Fcbdescriptionparagraphs-1.0.0.js" type="text/javascript"></script><script src="https://cdn.prod.website-files.com/6a8f173f6d780c5aeca2f0ea%2F689e5ba67671442434f3ca35%2F6b13e2a4e45932747cccfaeb%2Fcbmenuhoudini-1.0.0.js" type="text/javascript"></script>

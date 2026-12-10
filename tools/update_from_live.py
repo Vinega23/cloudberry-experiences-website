@@ -23,7 +23,7 @@ PAGES = {
     "experiences": (
         "/experiences",
         "<script>document.documentElement.classList.add('cb-js');</script>",
-        "<script>\n/* ------------------------------------------------------------------\n   BOOKING",
+        "<script>\n/* ------------------------------------------------------------------\n   DIRECT BOOKING",
     ),
 }
 

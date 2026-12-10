@@ -27,6 +27,14 @@ if(mb&&menu){
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&isOpen()){closeMenu();mb.focus()}});
 }
 
+/* request form: "Request here" on the Experiences page links to /?interest=<experience id>#cb-contact,
+   so the matching experience is already selected in the Interest field */
+var im=location.search.match(/[?&]interest=([^&#]+)/), isel=$('#Interest');
+if(im&&isel){var iv={'northern-lights':'Northern Lights Experience','whales':'Whales of the Altafjord','king-crab':'The Story of the King Crab',
+  'sami':'Sami Life and Reindeer Herding','alta-history':'Alta Through Time','on-request':'Alta Through the Ages','north-cape':'North Cape',
+  'helicopter':'The Arctic from Above'}[decodeURIComponent(im[1])];
+  if(iv&&[].some.call(isel.options,function(o){return o.value===iv})){isel.value=iv;isel.dispatchEvent(new Event('change',{bubbles:true}))}}
+
 /* season filter + carousel (cb-exp component, same as Experiences page) */
 var pad=function(n){return (n<10?'0':'')+n};
 var car=$('#xp-car'), prev=$('#xp-prev'), next=$('#xp-next'), bar=$('#xp-prog'), cnt=$('#xp-count');
@@ -42,7 +50,8 @@ function step(){var c=vis()[0];if(!c)return car.clientWidth;var w=c.getBoundingC
 chips.forEach(function(c){c.addEventListener('click',function(e){e.preventDefault();var f=c.getAttribute('data-f');
   chips.forEach(function(o){o.setAttribute('aria-pressed',o===c?'true':'false')});
   cards.forEach(function(k){k.classList.toggle('is-hidden',f!=='all'&&k.getAttribute('data-f')!==f)});
-  if(car){car.scrollLeft=0;requestAnimationFrame(upd)}})});
+  if(car){var home=function(){car.style.scrollSnapType='none';car.scrollTo({left:0,behavior:'instant'});car.style.scrollSnapType='';upd()};
+    home();requestAnimationFrame(function(){requestAnimationFrame(home)})}})});
 if(car&&prev&&next){
   prev.addEventListener('click',function(e){e.preventDefault();car.scrollBy({left:-step(),behavior:'smooth'})});
   next.addEventListener('click',function(e){e.preventDefault();car.scrollBy({left:step(),behavior:'smooth'})});
@@ -105,3 +114,4 @@ addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationF
 addEventListener('resize',frame);frame();
 })();
 </script>
+<script src="https://cdn.prod.website-files.com/6a8f173f6d780c5aeca2f0ea%2F689e5ba67671442434f3ca35%2F6b13e2a4e45932747cccfaeb%2Fcbmenuhoudini-1.0.0.js" type="text/javascript"></script>
